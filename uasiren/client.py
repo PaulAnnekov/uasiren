@@ -1,6 +1,6 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from aiohttp import ClientSession, ClientResponse
+from aiohttp import ClientSession
 
 
 class Client:
@@ -13,7 +13,7 @@ class Client:
         """Initialize the client."""
         self.session = session
 
-    async def __request(self, method: str, path: str) -> ClientResponse:
+    async def __request(self, method: str, path: str) -> Any:
         """Make a request."""
 
         headers = {
@@ -29,7 +29,7 @@ class Client:
         r.raise_for_status()
         return await r.json()
 
-    async def get_alerts(self, region_id: str = None) -> ClientResponse:
+    async def get_alerts(self, region_id: Optional[str] = None) -> List[Dict[str, Any]]:
         """Get alerts."""
         return await self.__request("GET", "alerts" if region_id is None else f"alerts/{region_id}")
 
@@ -46,10 +46,10 @@ class Client:
         """
         return await self.__request("GET", f"alerts/dateHistory?date={date}")
 
-    async def get_last_alert_index(self) -> ClientResponse:
+    async def get_last_alert_index(self) -> Dict[str, Any]:
         """Get last alert index."""
         return await self.__request("GET", "alerts/status")
 
-    async def get_regions(self) -> ClientResponse:
+    async def get_regions(self) -> Dict[str, Any]:
         """Get regions."""
         return await self.__request("GET", "regions")
